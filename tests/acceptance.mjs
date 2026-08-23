@@ -66,6 +66,14 @@ await page.getByRole('button', { name: '继续编辑' }).click();
 await page.locator('#edit-area').fill('# 修改后的 PRD');
 await page.getByRole('button', { name: '保存修改' }).click();
 assert.ok(await page.getByText('修改后的 PRD').isVisible());
+await page.getByRole('button', { name: '重新生成' }).click();
+await page.getByText('真实工作流测试文档').waitFor();
+await page.getByRole('button', { name: '保存到项目' }).click();
+assert.ok(await page.getByText('PRD 草稿 v2').first().isVisible());
+page.once('dialog', dialog => dialog.accept());
+await page.getByRole('button', { name: '删除此版本' }).click();
+assert.equal(await page.getByText('PRD 草稿 v2').count(), 0);
+assert.ok(await page.getByText('PRD 草稿 v1').first().isVisible());
 
 responseKind = 'needs-input';
 await page.locator('#task-input').fill('需要追问的任务');
