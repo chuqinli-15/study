@@ -2,7 +2,7 @@
 
 这是一个面向 AI 产品经理学习与实践的双模式网站项目：本地知识站负责完整学习资料的检索与阅读，公开作品站负责展示个人背景、工作方法、当前重点和已批准公开的成果。
 
-在线访问：[https://chuqinli-15.github.io/study/ai-pm-knowledge-portfolio/site/](https://chuqinli-15.github.io/study/ai-pm-knowledge-portfolio/site/)
+在线访问：[https://chuqinli-15.github.io/study/](https://chuqinli-15.github.io/study/)
 
 ## 目录结构
 

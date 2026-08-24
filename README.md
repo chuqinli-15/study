@@ -1,21 +1,15 @@
-# study
+# AI 产品经理知识与作品站
 
-这个仓库收录 AI 产品经理方向的学习实践与产品作品。
+这个仓库只展示个人 AI 产品经理学习与作品站。AI 产品经理工作台已经拆分到独立仓库：[ai-product-manager-workbench](https://github.com/chuqinli-15/ai-product-manager-workbench)。
 
-## 仓库内容
+## 项目结构
 
-### 行业分析工作台
-
-仓库根目录的 `index.html` 是原有的 AI 产品经理行业分析工作台。本次整理未修改或覆盖该项目。
-
-### AI 产品经理知识与作品站
-
-本次新增内容位于 [`ai-pm-knowledge-portfolio/`](./ai-pm-knowledge-portfolio/)：
+网站项目位于 [`ai-pm-knowledge-portfolio/`](./ai-pm-knowledge-portfolio/)：
 
 - [`site/`](./ai-pm-knowledge-portfolio/site/)：经过隐私检查的公开静态站，可由 GitHub Pages 直接访问。
 - [`source/`](./ai-pm-knowledge-portfolio/source/)：网站源代码、结构化公开内容、测试与设计文档。
 
-在线访问：[AI 产品经理知识与作品站](https://chuqinli-15.github.io/study/ai-pm-knowledge-portfolio/site/)
+在线访问：[AI 产品经理知识与作品站](https://chuqinli-15.github.io/study/)
 
 ## 隐私边界
 
