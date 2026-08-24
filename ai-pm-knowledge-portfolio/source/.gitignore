@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-public/
+dist-local/
+.build/
+.cache/
+artifacts/
+.superpowers/brainstorm/
+.env
+.env.*
+*.local
+PROGRESS.md
+BLOCKED.md
+docs/SOURCE_INVENTORY.json
+docs/source-sha256.baseline.txt

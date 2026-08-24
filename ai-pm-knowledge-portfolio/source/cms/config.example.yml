@@ -1,0 +1,90 @@
+# 示例文件：首版不加载、不连接任何真实仓库或认证服务。
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: assets/uploads
+public_folder: assets/uploads
+publish_mode: editorial_workflow
+
+collections:
+  - name: site_content
+    label: 站点固定内容
+    files:
+      - name: profile
+        label: 个人资料
+        file: content/profile.json
+        format: json
+        fields:
+          - { label: 类型, name: type, widget: hidden, default: profile }
+          - { label: 状态, name: status, widget: select, options: [draft, active, evergreen, archived] }
+          - { label: 可见性, name: visibility, widget: select, options: [private, public], default: private }
+          - { label: 更新时间, name: updatedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+          - { label: 标签, name: tags, widget: list }
+          - { label: 站点标签, name: siteLabel, widget: string }
+          - { label: 主标题, name: headline, widget: string }
+          - { label: 简介, name: intro, widget: text }
+          - { label: 关于段落, name: about, widget: list }
+          - { label: 经历标签, name: experience, widget: list }
+          - { label: 方法说明, name: methodIntro, widget: text }
+          - label: 方法步骤
+            name: principles
+            widget: list
+            fields:
+              - { label: 编号, name: number, widget: string }
+              - { label: 标题, name: title, widget: string }
+              - { label: 描述, name: description, widget: text }
+      - name: now
+        label: 当前动态
+        file: content/now.json
+        format: json
+        fields:
+          - { label: 类型, name: type, widget: hidden, default: now }
+          - { label: 状态, name: status, widget: select, options: [draft, active, evergreen, archived] }
+          - { label: 可见性, name: visibility, widget: select, options: [private, public], default: private }
+          - { label: 更新时间, name: updatedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+          - { label: 标签, name: tags, widget: list }
+          - { label: 区块标题, name: title, widget: string }
+          - { label: 动态列表, name: items, widget: list }
+
+  - name: projects
+    label: 项目
+    folder: content/projects
+    create: true
+    extension: json
+    format: json
+    identifier_field: title
+    slug: "{{year}}-{{month}}-{{slug}}"
+    fields: &repeatable_fields
+      - { label: 标题, name: title, widget: string }
+      - { label: 摘要, name: summary, widget: text }
+      - { label: 状态, name: status, widget: select, options: [draft, active, evergreen, archived], default: draft }
+      - { label: 可见性, name: visibility, widget: select, options: [private, public], default: private }
+      - { label: 精选, name: featured, widget: boolean, default: false }
+      - { label: 顺序, name: order, widget: number, value_type: int, default: 100 }
+      - { label: 更新时间, name: updatedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: 标签, name: tags, widget: list, default: [] }
+      - { label: 封面, name: cover, widget: image, required: false, default: "" }
+      - { label: 链接, name: link, widget: string, required: false, default: "" }
+      - { label: 成熟度, name: maturity, widget: select, options: [concept, design, prototype, validated], default: concept }
+
+  - name: articles
+    label: 文章与研究
+    folder: content/articles
+    create: true
+    extension: json
+    format: json
+    identifier_field: title
+    slug: "{{year}}-{{month}}-{{slug}}"
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - { label: 摘要, name: summary, widget: text }
+      - { label: 状态, name: status, widget: select, options: [draft, active, evergreen, archived], default: draft }
+      - { label: 可见性, name: visibility, widget: select, options: [private, public], default: private }
+      - { label: 精选, name: featured, widget: boolean, default: false }
+      - { label: 顺序, name: order, widget: number, value_type: int, default: 100 }
+      - { label: 更新时间, name: updatedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: 标签, name: tags, widget: list, default: [] }
+      - { label: 封面, name: cover, widget: image, required: false, default: "" }
+      - { label: 链接, name: link, widget: string, required: false, default: "" }
+      - { label: 成熟度, name: maturity, widget: select, options: ["", concept, design, prototype, validated], required: false, default: "" }
