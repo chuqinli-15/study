@@ -1,16 +1,26 @@
 # AI 产品经理知识与作品站
 
-这个仓库只展示个人 AI 产品经理学习与作品站。AI 产品经理工作台已经拆分到独立仓库：[ai-product-manager-workbench](https://github.com/chuqinli-15/ai-product-manager-workbench)。
+面向 AI 产品经理学习与实践的双模式网站：本地知识站负责完整学习资料的检索与阅读，公开作品站负责展示个人背景、工作方法、当前重点和已批准公开的成果。
+
+[在线访问 AI 产品经理知识与作品站](https://chuqinli-15.github.io/ai-pm-knowledge-portfolio/)
 
 ## 项目结构
 
-网站项目位于 [`ai-pm-knowledge-portfolio/`](./ai-pm-knowledge-portfolio/)：
+- [`site/`](./site/)：经过隐私检查的公开静态站，由 GitHub Pages 直接发布。
+- [`source/`](./source/)：网站源代码、结构化公开内容、测试与设计文档。
 
-- [`site/`](./ai-pm-knowledge-portfolio/site/)：经过隐私检查的公开静态站，可由 GitHub Pages 直接访问。
-- [`source/`](./ai-pm-knowledge-portfolio/source/)：网站源代码、结构化公开内容、测试与设计文档。
+## 已完成能力
 
-在线访问：[AI 产品经理知识与作品站](https://chuqinli-15.github.io/study/)
+- 一页式公开首页，以及 About、Now、Projects、Articles 页面。
+- 响应式桌面端与移动端布局。
+- 结构化内容与页面模板分离，便于持续维护。
+- 公开内容闸门和隐私检查，避免直接发布本地知识库原文。
+- 本地知识站支持知识域、目录、标签和双链组织。
 
 ## 隐私边界
 
-本地知识站与 Obsidian 知识库中的 300 篇原始文档、附件、构建缓存和本地输出没有上传。公开目录只包含通过公开内容闸门和隐私检查的页面。
+GitHub 只保存公开网站和可复用的工程源文件。完整 Obsidian 文档、私人附件、本地构建结果与缓存不会上传；因此 `source/` 可用于了解和继续开发工程，但完整本地知识站仍需要本机知识库数据才能重建。
+
+## 后续维护
+
+优先在 `source/content/` 中维护公开内容，再运行构建与公开检查，并将新的静态结果同步到 `site/`。不要提交 Obsidian 原始目录或本地构建目录。
