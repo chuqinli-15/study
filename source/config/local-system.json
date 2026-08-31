@@ -1,0 +1,17 @@
+{
+  "knowledge": {
+    "port": 4173,
+    "url": "http://127.0.0.1:4173/",
+    "healthUrl": "http://127.0.0.1:4173/api/health",
+    "service": "ai-pm-knowledge-portfolio",
+    "identity": "ai-local-knowledge-v1"
+  },
+  "workbench": {
+    "root": "E:/20260713_OPC/AI产品经理工作台",
+    "port": 4174,
+    "url": "http://127.0.0.1:4174/#main",
+    "healthUrl": "http://127.0.0.1:4174/api/health",
+    "service": "ai-product-manager-workbench",
+    "identity": "ai-local-workbench-v1"
+  }
+}

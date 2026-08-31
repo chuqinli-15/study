@@ -4,8 +4,10 @@ import { projectRoot } from '../../config/site.config.mjs';
 import { writeJson } from '../lib/fs-utils.mjs';
 import { copyReferencedAssets } from './assets.mjs';
 import { renderDocumentPage } from './document.mjs';
-import { renderDomainPage } from './domain.mjs';
+import { renderDomainPage, renderLibraryIndex } from './domain.mjs';
 import { renderKnowledgeHome } from './home.mjs';
+import { renderLifecycleIndex, renderLifecyclePage } from './lifecycle.mjs';
+import { renderProjectsIndex } from './projects.mjs';
 import { escape, renderLocalShell } from './shell.mjs';
 
 async function writePage(directory, html) {
@@ -14,7 +16,7 @@ async function writePage(directory, html) {
 }
 
 function renderSearchPage(total) {
-  const body = `<main id="main" class="search-page"><header><p class="breadcrumb"><a href="/">知识总览</a> / 搜索</p><small>FULL TEXT / LOCAL</small><h1>搜索知识库</h1><p>联合匹配标题、正文、标签和文件路径。</p></header><section class="search-panel"><label for="knowledge-search">输入关键词</label><div><input id="knowledge-search" data-search-input type="search" autocomplete="off" autofocus placeholder="例如：RAG 评测、用户研究、工作流"><kbd>Ctrl K</kbd></div><p data-search-count>共 ${total} 篇可搜索文档</p></section><ol class="search-results" data-search-results></ol></main><script type="module" src="/assets/search.js"></script>`;
+  const body = `<main id="main" class="search-page"><header><p class="breadcrumb"><a href="/">知识总览</a> / 搜索</p><small>FULL TEXT / LOCAL</small><h1>搜索知识库</h1><p>联合匹配标题、正文、标签和文件路径。</p></header><section class="search-panel"><label for="knowledge-search">输入关键词</label><div><input id="knowledge-search" data-search-input type="search" autocomplete="off" autofocus placeholder="例如：RAG 评测、用户研究、工作流" aria-controls="search-results" aria-describedby="search-help"><kbd>Ctrl K</kbd></div><p id="search-help">可在输入关键词后按闭环语义缩小结果。</p><fieldset data-search-filters aria-label="搜索筛选" aria-controls="search-results"><label>工作阶段<select data-search-filter="lifecycleStage" aria-controls="search-results"><option value="">全部阶段</option></select></label><label>知识角色<select data-search-filter="knowledgeRole" aria-controls="search-results"><option value="">全部知识角色</option></select></label><label>项目成熟度<select data-search-filter="maturity" aria-controls="search-results"><option value="">全部成熟度</option></select></label><label>资料层<select data-search-filter="libraryKind" aria-controls="search-results"><option value="">全部资料层</option></select></label><label>资料目录<select data-search-filter="domain" aria-controls="search-results"><option value="">全部资料目录</option></select></label></fieldset><p data-search-count id="search-count" role="status" aria-live="polite" aria-atomic="true">共 ${total} 篇可搜索文档</p></section><ol id="search-results" class="search-results" data-search-results aria-live="polite" aria-atomic="true"></ol></main><script type="module" src="/assets/search.js"></script>`;
   return renderLocalShell({ title: '搜索｜个人知识系统', description: `搜索 ${total} 篇本地知识文档`, body, active: 'search', pageClass: 'search-view' });
 }
 
@@ -43,9 +45,13 @@ export async function renderLocalSite(model, outputDir, { vaultRoot } = {}) {
   await writeFile(path.join(outputDir, 'index.html'), renderKnowledgeHome(model), 'utf8');
   await writeJson(path.join(outputDir, 'assets/search-index.json'), model.search);
   await writePage(path.join(outputDir, 'search'), renderSearchPage(model.totalDocuments));
+  await writePage(path.join(outputDir, 'library'), renderLibraryIndex(model));
   await writePage(path.join(outputDir, 'tags'), renderTagsIndex(model));
+  await writePage(path.join(outputDir, 'lifecycle'), renderLifecycleIndex(model));
+  await writePage(path.join(outputDir, 'projects'), renderProjectsIndex(model));
 
   for (const tag of model.tags) await writePage(path.join(outputDir, 'tags', tag.name), renderTagPage(tag, model));
+  for (const stage of model.lifecycle || []) await writePage(path.join(outputDir, 'lifecycle', stage.key), renderLifecyclePage(stage, model));
   for (const domain of model.domains) {
     const documents = model.documents.filter((document) => document.domain === domain.name);
     await writePage(path.join(outputDir, 'domains', domain.name), renderDomainPage({ domain, documents, tags: model.tags }));
@@ -62,6 +68,9 @@ export async function renderLocalSite(model, outputDir, { vaultRoot } = {}) {
     copiedAttachments: assetReport.copied,
     missingAttachments: assetReport.missing,
     attachmentIssues: assetReport.issues,
+    lifecycle: (model.lifecycle || []).map(({ key, core = [], supporting = [] }) => ({ key, core: core.length, supporting: supporting.length })),
+    projects: (model.projects || []).length,
+    classificationWarnings: model.classificationWarnings || [],
   };
   await writeJson(path.join(outputDir, 'assets/local-build-report.json'), report);
   return report;

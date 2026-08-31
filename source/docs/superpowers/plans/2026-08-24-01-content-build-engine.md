@@ -160,7 +160,7 @@ Expected: FAIL with `ERR_MODULE_NOT_FOUND` for `scripts/knowledge/scan.mjs`.
 import path from 'node:path';
 
 export const projectRoot = path.resolve(import.meta.dirname, '..');
-export const vaultRoot = path.resolve(process.env.AI_LEARNING_VAULT || '<Obsidian 学习库目录>');
+export const vaultRoot = path.resolve(process.env.AI_LEARNING_VAULT || 'E:/20260713_OPC/AI学习');
 export const outputs = {
   public: path.join(projectRoot, 'dist-public'),
   local: path.join(projectRoot, 'dist-local'),

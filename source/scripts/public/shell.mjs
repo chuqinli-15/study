@@ -2,9 +2,9 @@ export const escape = (value = '') => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-export function renderPublicNav({ projects = false, articles = false, active = '' } = {}) {
+export function renderPublicNav({ active = '' } = {}) {
   const link = (href, label, name) => `<a${active === name ? ' aria-current="page"' : ''} href="${href}">${label}</a>`;
-  return `<header class="public-nav"><a class="public-brand" href="/"><span>JIAMIN</span> / AI PM</a><button type="button" data-menu-toggle aria-expanded="false" aria-controls="public-menu">菜单</button><nav id="public-menu" data-menu>${link('/about/', '关于', 'about')}${projects ? link('/projects/', '作品', 'projects') : ''}${articles ? link('/articles/', '文章', 'articles') : ''}${link('/now/', 'Now', 'now')}<a href="/#contact">联系</a></nav></header>`;
+  return `<header class="public-nav"><a class="public-brand" href="/"><span>JIAMIN</span> / AI PM</a><button type="button" data-menu-toggle aria-expanded="false" aria-controls="public-menu">菜单</button><nav id="public-menu" data-menu>${link('/', '首页', 'home')}${link('/projects/', '产品集', 'projects')}${link('/#method', '方法', 'method')}${link('/about/', '关于', 'about')}<a href="/#contact">联系</a></nav></header>`;
 }
 
 export function renderPublicShell({ title, description, body, navigation = {}, pageClass = '' }) {

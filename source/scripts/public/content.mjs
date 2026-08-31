@@ -5,6 +5,12 @@ function validatePublic(entry, label = '公开条目') {
   for (const field of ['title', 'summary', 'visibility', 'status']) {
     if (typeof entry?.[field] !== 'string' || !entry[field].trim()) throw new Error(`${label} 缺少 ${field}`);
   }
+  if (entry.type === 'product') {
+    for (const field of ['targetUsers', 'problem', 'maturity', 'demoUrl', 'repositoryUrl']) {
+      if (typeof entry[field] !== 'string' || !entry[field].trim()) throw new Error(`${label} 缺少 ${field}`);
+    }
+    if (!Array.isArray(entry.capabilities) || !entry.capabilities.length) throw new Error(`${label} 缺少 capabilities`);
+  }
 }
 
 export function selectPublicEntries(entries) {

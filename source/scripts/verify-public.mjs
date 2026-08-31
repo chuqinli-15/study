@@ -1,6 +1,14 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { domainDefinitions } from '../config/site.config.mjs';
+
+const legacyVaultRoots = [
+  '00-主页与导航', '10-AI产品经理学习', '20-产品项目与作品集', '30-AI行业研究', '40-职业发展',
+  '50-公开主页', '60-AI第二大脑', '80-工具与通识',
+];
+const vaultRootNames = [...domainDefinitions.map((domain) => domain.name), ...legacyVaultRoots];
+const vaultRootPattern = new RegExp(`(?:^|[\\\\/\\s])(?:${vaultRootNames.map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|')})(?:[\\\\/])`, 'u');
 
 const patterns = [
   [/PRIVACY_TEST_DO_NOT_PUBLISH/iu, '隐私测试标记'],
@@ -8,7 +16,7 @@ const patterns = [
   [/data-status=["']draft/iu, 'draft 标记'],
   [/\bsk-[A-Za-z0-9_-]{20,}\b/u, 'API 密钥格式'],
   [/\bgh[pousr]_[A-Za-z0-9]{30,}\b/u, 'GitHub 密钥格式'],
-  [/(?:^|[\\/\s])(?:10-AI产品经理学习|20-产品项目与作品集|30-AI行业研究|40-职业发展|50-公开主页|60-AI第二大脑|80-工具与通识|AI产品经理课程)(?:[\\/])/u, '本地知识库路径'],
+  [vaultRootPattern, '本地知识库路径'],
   [/(?:\.obsidian|\.agents|\.claude|dist-local|search-index\.json)/iu, '本地系统标记'],
 ];
 

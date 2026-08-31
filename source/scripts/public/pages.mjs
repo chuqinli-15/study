@@ -13,9 +13,11 @@ export function renderNowPage(content) {
 }
 
 export function renderPublicList({ entries, kind, content }) {
-  const label = kind === 'projects' ? '作品' : '文章与研究';
+  const label = kind === 'projects' ? '产品集' : '文章与研究';
   const eyebrow = kind === 'projects' ? 'PROJECTS / APPROVED' : 'WRITING / APPROVED';
-  const items = entries.map((entry, index) => `<li><a href="/${kind}/${encodeURIComponent(entry.slug || entry.title)}/"><span>0${index + 1}</span><div><small>${escape(entry.updatedAt || '')}</small><h2>${escape(entry.title)}</h2><p>${escape(entry.summary)}</p><ul>${(entry.tags || []).map((tag) => `<li>${escape(tag)}</li>`).join('')}</ul></div></a></li>`).join('') || `<li class="public-empty"><span>[ 0 ]</span><p>当前没有通过公开闸门的${label}条目。</p></li>`;
+  const items = entries.map((entry, index) => kind === 'projects'
+    ? `<li class="product-list-card"><span>0${index + 1}</span><article><small>${escape(entry.updatedAt || '')}</small><h2><a href="/projects/${encodeURIComponent(entry.slug || entry.title)}/">${escape(entry.title)}</a></h2><p>${escape(entry.summary)}</p><dl><div><dt>目标用户</dt><dd>${escape(entry.targetUsers)}</dd></div><div><dt>解决的问题</dt><dd>${escape(entry.problem)}</dd></div><div><dt>核心能力</dt><dd>${(entry.capabilities || []).map(escape).join(' · ')}</dd></div><div><dt>当前成熟度</dt><dd>${escape(entry.maturity)}</dd></div></dl><div class="product-actions"><a href="${escape(entry.demoUrl)}" target="_blank" rel="noreferrer">公开演示</a><a href="${escape(entry.repositoryUrl)}" target="_blank" rel="noreferrer">GitHub 仓库</a></div></article></li>`
+    : `<li><a href="/${kind}/${encodeURIComponent(entry.slug || entry.title)}/"><span>0${index + 1}</span><div><small>${escape(entry.updatedAt || '')}</small><h2>${escape(entry.title)}</h2><p>${escape(entry.summary)}</p><ul>${(entry.tags || []).map((tag) => `<li>${escape(tag)}</li>`).join('')}</ul></div></a></li>`).join('') || `<li class="public-empty"><span>[ 0 ]</span><p>当前没有通过公开闸门的${label}条目。</p></li>`;
   const body = `<main id="main" class="public-inner"><header class="inner-hero"><small>${eyebrow}</small><h1>${label}</h1><p>这里只展示明确公开、非草稿且已脱敏的结构化内容。</p></header><ol class="public-list">${items}</ol></main>`;
   return renderPublicShell({ title: `${label}｜蒋嘉敏`, description: `已批准公开的${label}`, body, navigation: { projects: content.projects.length > 0, articles: content.articles.length > 0, active: kind }, pageClass: 'public-inner-view' });
 }

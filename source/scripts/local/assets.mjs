@@ -36,7 +36,7 @@ function resolveAsset(document, target, byPath, byName) {
   return nameMatches.length === 1 ? nameMatches[0] : null;
 }
 
-export async function copyReferencedAssets(model, vaultRoot, outputDir) {
+export async function collectReferencedAssets(model, vaultRoot) {
   const inventory = [];
   for (const domain of knowledgeDomains) {
     try { await walkAssets(vaultRoot, path.join(vaultRoot, domain), inventory); } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -49,7 +49,7 @@ export async function copyReferencedAssets(model, vaultRoot, outputDir) {
   }
 
   const lookup = new Map();
-  const copiedPaths = new Set();
+  const resolvedPaths = new Map();
   const issues = [];
   for (const document of model.documents) {
     for (const reference of document.attachments || []) {
@@ -59,15 +59,20 @@ export async function copyReferencedAssets(model, vaultRoot, outputDir) {
         issues.push({ type: 'missing-attachment', source: document.relativePath, target: reference.target });
         continue;
       }
-      const destination = path.join(outputDir, 'assets', 'vault', ...resolved.relativePath.split('/'));
-      if (!copiedPaths.has(resolved.relativePath)) {
-        await mkdir(path.dirname(destination), { recursive: true });
-        await copyFile(resolved.absolutePath, destination);
-        copiedPaths.add(resolved.relativePath);
-      }
       const url = `/assets/vault/${resolved.relativePath.split('/').map(encodeURIComponent).join('/')}`;
       lookup.set(assetKey(document.relativePath, reference.target), { status: 'resolved', relativePath: resolved.relativePath, url });
+      resolvedPaths.set(resolved.relativePath, resolved);
     }
   }
-  return { lookup, copied: copiedPaths.size, missing: issues.length, issues };
+  return { lookup, resolved: [...resolvedPaths.values()].sort((a, b) => a.relativePath.localeCompare(b.relativePath, 'zh-CN')), missing: issues.length, issues };
+}
+
+export async function copyReferencedAssets(model, vaultRoot, outputDir) {
+  const collected = await collectReferencedAssets(model, vaultRoot);
+  for (const resolved of collected.resolved) {
+    const destination = path.join(outputDir, 'assets', 'vault', ...resolved.relativePath.split('/'));
+    await mkdir(path.dirname(destination), { recursive: true });
+    await copyFile(resolved.absolutePath, destination);
+  }
+  return { lookup: collected.lookup, copied: collected.resolved.length, missing: collected.missing, issues: collected.issues };
 }

@@ -7,6 +7,7 @@ const viewports = [
 export function getBrowserCases(target, documentRoute = '') {
   if (target === 'public') return [
     ...viewports.map((viewport) => ({ target: 'public', kind: 'home', route: '/', checkAlignment: false, checkTitleLines: true, ...viewport })),
+    ...viewports.map((viewport) => ({ target: 'public', kind: 'projects', route: '/projects/', checkAlignment: false, checkTitleLines: false, ...viewport })),
     ...viewports.map((viewport) => ({ target: 'public', kind: 'about', route: '/about/', checkAlignment: false, checkTitleLines: false, ...viewport })),
     ...viewports.map((viewport) => ({ target: 'public', kind: 'now', route: '/now/', checkAlignment: false, checkTitleLines: false, ...viewport })),
   ];

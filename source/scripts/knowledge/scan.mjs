@@ -1,4 +1,4 @@
-import { readdir, stat } from 'node:fs/promises';
+import { lstat, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { excludedSegments, knowledgeDomains } from '../../config/site.config.mjs';
 import { toPosix } from '../lib/fs-utils.mjs';
@@ -33,9 +33,13 @@ async function walk(root, directory, files) {
 export async function scanKnowledgeFiles(root) {
   const sourceRoot = path.resolve(root);
   const files = [];
+  files.excludedDocuments = 0;
   for (const domain of knowledgeDomains) {
     try {
-      await walk(sourceRoot, path.join(sourceRoot, domain), files);
+      const domainPath = path.join(sourceRoot, domain);
+      const metadata = await lstat(domainPath);
+      if (!metadata.isDirectory() || metadata.isSymbolicLink()) continue;
+      await walk(sourceRoot, domainPath, files);
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }

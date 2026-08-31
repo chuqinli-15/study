@@ -88,6 +88,25 @@ async function waitForPortFile(profileDir) {
   throw new Error('Edge DevTools 启动超时');
 }
 
+async function stopEdgeProfile(profileDir) {
+  const script = [
+    '$targetProfile = $env:AI_PM_BROWSER_PROFILE',
+    "$processes = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like ('*' + $targetProfile + '*') })",
+    'foreach ($process in $processes) { Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue }',
+    'Start-Sleep -Milliseconds 300',
+    "$remaining = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like ('*' + $targetProfile + '*') })",
+    "if ($remaining.Count -gt 0) { Write-Error ('Edge profile processes remain: ' + $remaining.Count); exit 1 }",
+  ].join('; ');
+  const exitCode = await new Promise((resolve, reject) => {
+    const killer = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      env: { ...process.env, AI_PM_BROWSER_PROFILE: profileDir }, stdio: 'ignore', windowsHide: true,
+    });
+    killer.once('error', reject);
+    killer.once('exit', resolve);
+  });
+  if (exitCode !== 0) throw new Error(`无法结束使用本轮浏览器配置目录的 Edge 进程，exit=${exitCode}`);
+}
+
 async function evaluate(client, expression) {
   const result = await client.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (result.exceptionDetails) throw new Error(`页面脚本执行失败: ${result.exceptionDetails.text}`);
@@ -104,15 +123,16 @@ async function getDocumentRoute(target) {
 await mkdir(artifactsDir, { recursive: true });
 const profileDir = path.join(artifactsDir, `.browser-profile-${requestedTarget}`);
 if (!profileDir.startsWith(`${projectRoot}${path.sep}`)) throw new Error('浏览器临时目录越界');
-await rm(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-await mkdir(profileDir, { recursive: true });
+const uniqueProfileDir = `${profileDir}-${process.pid}-${Date.now()}`;
+if (!uniqueProfileDir.startsWith(`${projectRoot}${path.sep}`)) throw new Error('浏览器唯一临时目录越界');
+await mkdir(uniqueProfileDir, { recursive: true });
 
 const server = await startServer(0, { target: requestedTarget });
 const address = server.address();
 const port = typeof address === 'object' && address ? address.port : 0;
 const baseUrl = `http://127.0.0.1:${port}`;
 const edge = spawn(edgePath, [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profileDir}`,
+  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${uniqueProfileDir}`,
   '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
   '--disable-component-update', '--disable-sync', 'about:blank',
 ], { stdio: 'ignore', windowsHide: true });
@@ -121,7 +141,7 @@ let client;
 let targetId;
 let devToolsPort;
 try {
-  devToolsPort = await waitForPortFile(profileDir);
+  devToolsPort = await waitForPortFile(uniqueProfileDir);
   const targetResponse = await fetch(`http://127.0.0.1:${devToolsPort}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' });
   if (!targetResponse.ok) throw new Error(`无法创建浏览器页面: HTTP ${targetResponse.status}`);
   const target = await targetResponse.json();
@@ -164,8 +184,20 @@ try {
         } else {
           interactionWorks = Boolean(document.querySelector('.public-hero') && document.querySelector('#about') && document.querySelector('#now') && document.querySelector('#contact'));
           interactionWorks = interactionWorks && (await fetch('/about/')).ok && (await fetch('/now/')).ok;
-          interactionWorks = interactionWorks && !document.querySelector('a[href="/projects/"]') && !document.querySelector('a[href="/articles/"]');
+          interactionWorks = interactionWorks && Boolean(document.querySelector('a[href="/projects/"]')) && !document.querySelector('a[href="/articles/"]');
+          interactionWorks = interactionWorks && (await fetch('/projects/')).ok;
         }
+        if (innerWidth <= 760) {
+          const button = document.querySelector('[data-menu-toggle]');
+          button?.click();
+          interactionWorks = interactionWorks && button?.getAttribute('aria-expanded') === 'true' && document.querySelector('[data-menu]')?.classList.contains('is-open');
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          interactionWorks = interactionWorks && button?.getAttribute('aria-expanded') === 'false';
+        }
+      } else if (kind === 'projects') {
+        const productLinks = [...document.querySelectorAll('a[href^="/projects/"]')].filter((link) => link.getAttribute('href') !== '/projects/');
+        interactionWorks = Boolean(document.querySelector('.public-list') && productLinks.length === 2);
+        interactionWorks = interactionWorks && (await fetch(productLinks[0]?.href)).ok;
         if (innerWidth <= 760) {
           const button = document.querySelector('[data-menu-toggle]');
           button?.click();
@@ -246,7 +278,16 @@ try {
     try { await fetch(`http://127.0.0.1:${devToolsPort}/json/close/${targetId}`); } catch { /* Browser is terminated below. */ }
   }
   await new Promise((resolve) => server.close(resolve));
-  edge.kill();
-  await delay(350);
-  await rm(profileDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 250 });
+  if (edge.exitCode === null && edge.pid) {
+    const taskkillExit = await new Promise((resolve, reject) => {
+      const killer = spawn('taskkill.exe', ['/PID', String(edge.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+      killer.once('error', reject);
+      killer.once('exit', resolve);
+    });
+    if (taskkillExit !== 0 && edge.exitCode === null) throw new Error(`无法结束本轮 Edge 进程树，PID ${edge.pid}，taskkill=${taskkillExit}`);
+    await Promise.race([new Promise((resolve) => edge.once('exit', resolve)), delay(3000)]);
+  }
+  await stopEdgeProfile(uniqueProfileDir);
+  await delay(500);
+  await rm(uniqueProfileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, open, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { vaultRoot } from '../config/site.config.mjs';
+import { classifyAuditPath } from './lib/source-audit-policy.mjs';
 
-const sourceRoot = vaultRoot;
+const sourceRoot = 'E:\\20260713_OPC\\AI学习';
 const projectRoot = path.resolve(import.meta.dirname, '..');
 const docsDir = path.join(projectRoot, 'docs');
 const artifactsDir = path.join(projectRoot, 'artifacts');
@@ -123,6 +123,30 @@ if (mode === 'baseline') {
 } else {
   const finalManifestPath = path.join(artifactsDir, 'source-sha256.final.txt');
   await writeFile(finalManifestPath, manifest, 'utf8');
+  const baselineLines = (await readFile(path.join(docsDir, 'source-sha256.baseline.txt'), 'utf8')).trim().split(/\r?\n/u);
+  const baseline = new Map(baselineLines.map((line) => {
+    const match = /^([0-9a-f]{64}) \*(.+)$/iu.exec(line);
+    return match ? [match[2], match[1]] : [line, 'invalid'];
+  }));
+  const current = new Map(files.map((file) => [file.path, file.sha256]));
+  const changedPaths = [...new Set([...baseline.keys(), ...current.keys()])]
+    .filter((filePath) => baseline.get(filePath) !== current.get(filePath));
+  const categories = {};
+  for (const filePath of changedPaths) {
+    const category = classifyAuditPath(filePath);
+    categories[category] = (categories[category] || 0) + 1;
+  }
+  const auditReport = {
+    generatedAt: new Date().toISOString(),
+    policy: 'Full-tree changes are audit-only. Mandatory knowledge inputs are verified separately.',
+    baselineFiles: baseline.size,
+    currentFiles: current.size,
+    changedFiles: changedPaths.length,
+    categories,
+    sample: changedPaths.slice(0, 100).map((filePath) => ({ path: filePath, category: classifyAuditPath(filePath) })),
+  };
+  await writeFile(path.join(artifactsDir, 'source-audit-report.json'), `${JSON.stringify(auditReport, null, 2)}\n`, 'utf8');
+  console.log(`SOURCE_AUDIT_CHANGES baseline=${baseline.size} current=${current.size} changed=${changedPaths.length} blocking=false categories=${JSON.stringify(categories)}`);
 }
 
 console.log(`SOURCE_AUDIT mode=${mode}`);

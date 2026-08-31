@@ -2,7 +2,7 @@
 
 ## 个人资料与当前动态
 
-- `content/profile.json`：公开状态、更新时间、站点标签、标题、介绍、关于段落、经历标签和产品方法。
+- `content/profile.json`：公开状态、更新时间、站点标签、标题、介绍、姓名、电话、邮箱、关于段落、经历标签和产品方法。
 - `content/now.json`：公开状态、更新时间、区块标题和当前动态列表。
 
 这两个文件必须为 `visibility: public` 且 `status` 不是 `draft`，否则验证失败。

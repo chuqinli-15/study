@@ -14,4 +14,5 @@ test('public gate admits only explicit public non-draft records', () => {
 
 test('public gate rejects malformed records that claim to be public', () => {
   assert.throws(() => selectPublicEntries([{ title: '缺摘要', visibility: 'public', status: 'active' }]), /summary/);
+  assert.throws(() => selectPublicEntries([{ type: 'product', title: '缺产品字段', summary: '摘要', visibility: 'public', status: 'active' }]), /targetUsers/);
 });

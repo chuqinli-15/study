@@ -8,10 +8,13 @@ export const escape = (value = '') => String(value)
 export function renderLocalHeader(active = '') {
   const link = (href, label, name) => `<a${active === name ? ' aria-current="page"' : ''} href="${href}">${label}</a>`;
   return `<header class="local-nav">
-    <a class="local-brand" href="/"><span>JIAMIN</span> / KNOWLEDGE</a>
+    <a class="local-brand" href="/"><span>AI PM</span> / LOCAL</a>
     <button class="nav-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="local-menu">菜单</button>
     <nav id="local-menu" data-menu aria-label="知识站导航">
-      ${link('/', '总览', 'home')}${link('/#domains', '知识域', 'domains')}${link('/#recent', '最近更新', 'recent')}${link('/tags/', '标签', 'tags')}${link('/search/', '搜索', 'search')}
+      ${link('/lifecycle/', '工作闭环', 'lifecycle')}
+      ${link('/projects/', '项目与证据', 'projects')}
+      ${link('/library/', '资料库', 'library')}
+      ${link('/search/', '搜索', 'search')}
     </nav>
   </header>`;
 }
@@ -29,7 +32,7 @@ export function renderLocalShell({ title, description = '个人 AI 产品知识�
   <link rel="stylesheet" href="/assets/local.css">
   <script type="module" src="/assets/local.js"></script>
 </head>
-<body class="${escape(pageClass)}">
+<body class="${escape(pageClass)}" data-site-id="ai-pm-knowledge-portfolio">
   <a class="skip-link" href="#main">跳到正文</a>
   ${renderLocalHeader(active)}
   ${body}

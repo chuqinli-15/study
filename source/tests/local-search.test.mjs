@@ -15,3 +15,12 @@ test('local search matches title, tags, body and path without case sensitivity',
 test('local search returns no results for an empty query', () => {
   assert.deepEqual(searchRecords([{ title: 'A', text: 'A', slug: 'a' }], '   '), []);
 });
+
+test('local search keeps title, tag and path weighting ahead of body-only matches', () => {
+  const records = [
+    { title: '其他', text: 'rag 正文命中', path: '其他.md', slug: 'body', tags: [] },
+    { title: 'RAG 评测', text: 'RAG 评测', path: '资料.md', slug: 'title', tags: [] },
+    { title: '其他', text: 'RAG', path: 'RAG/资料.md', slug: 'path', tags: [] },
+  ];
+  assert.deepEqual(searchRecords(records, 'rag').map((record) => record.slug), ['title', 'path', 'body']);
+});

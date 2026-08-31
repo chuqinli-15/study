@@ -1,4 +1,6 @@
 import { domainDefinitions } from '../../config/site.config.mjs';
+import { classifyDocument, lifecycleStages } from './classify.mjs';
+import { extractProjectEvidence } from './project-evidence.mjs';
 
 const definitionByName = new Map(domainDefinitions.map((definition) => [definition.name, definition]));
 const toSlug = (relativePath) => relativePath.replace(/\.md$/iu, '').split('/').map(encodeURIComponent).join('/');
@@ -47,11 +49,26 @@ function relatedFor(document, documents, byPath) {
     .slice(0, 6);
 }
 
+function projectSummary(document) {
+  const evidence = extractProjectEvidence(document.markdown);
+  return {
+    title: document.title,
+    slug: document.slug,
+    path: document.relativePath,
+    relativePath: document.relativePath,
+    maturity: document.classification.maturity,
+    updatedAt: document.updatedAt,
+    evidence,
+    decisionLinks: document.outgoing || [],
+  };
+}
+
 export function createKnowledgeModel(inputDocuments, issues) {
   const documents = inputDocuments.map((document) => ({
     ...document,
     slug: toSlug(document.relativePath),
     domain: document.relativePath.split('/')[0],
+    classification: classifyDocument(document),
   }));
   const byPath = new Map(documents.map((document) => [document.relativePath, document]));
   documents.forEach((document) => { document.related = relatedFor(document, documents, byPath); });
@@ -64,7 +81,7 @@ export function createKnowledgeModel(inputDocuments, issues) {
       paths: matching.map((document) => document.relativePath),
       latestUpdatedAt: matching.map((document) => document.updatedAt).filter(Boolean).sort().at(-1) || '',
     };
-  }).filter((domain) => domain.count > 0);
+  });
 
   const tagMap = new Map();
   for (const document of documents) {
@@ -80,6 +97,14 @@ export function createKnowledgeModel(inputDocuments, issues) {
     path: document.relativePath,
     tags: document.tags,
     updatedAt: document.updatedAt,
+    type: document.classification.type,
+    knowledgeRole: document.classification.knowledgeRole,
+    lifecycleStage: document.classification.lifecycleStage,
+    maturity: document.classification.maturity,
+    visibility: document.classification.visibility,
+    publishStatus: document.classification.publishStatus,
+    isPublicationCandidate: document.classification.isPublicationCandidate,
+    libraryKind: document.classification.libraryKind,
     excerpt: document.plainText.slice(0, 220),
     text: [document.title, ...document.aliases, ...document.tags, document.plainText, document.relativePath].join(' '),
   }));
@@ -87,6 +112,23 @@ export function createKnowledgeModel(inputDocuments, issues) {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title, 'zh-CN'))
     .slice(0, 12)
     .map(({ title, slug, domain, updatedAt, relativePath }) => ({ title, slug, domain, updatedAt, relativePath }));
+  const lifecycle = lifecycleStages.map((stage) => ({
+    ...stage,
+    core: documents.filter((document) => document.classification.kind === 'lifecycle-core' && document.classification.lifecycleStage === stage.key),
+    supporting: documents.filter((document) => document.classification.kind === 'lifecycle-supporting' && document.classification.lifecycleStage === stage.key),
+  }));
+  const countBy = (values) => {
+    const counts = new Map();
+    for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+    return counts;
+  };
+  const domainOrder = new Map(domainDefinitions.map((definition, index) => [definition.name, index]));
+  const countsByDomain = Object.fromEntries([...countBy(documents.map((document) => document.domain))]
+    .sort(([left], [right]) => (domainOrder.get(left) ?? Number.MAX_SAFE_INTEGER) - (domainOrder.get(right) ?? Number.MAX_SAFE_INTEGER) || left.localeCompare(right, 'zh-CN')));
+  const countsByKind = Object.fromEntries([...countBy(documents.map((document) => document.classification.libraryKind))]
+    .sort(([left], [right]) => left.localeCompare(right, 'en')));
+  const classificationWarnings = documents.flatMap((document) => document.classification.classificationWarnings
+    .map((item) => ({ relativePath: document.relativePath, ...item })));
   return {
     generatedAt: new Date().toISOString(),
     totalDocuments: documents.length,
@@ -96,6 +138,10 @@ export function createKnowledgeModel(inputDocuments, issues) {
     tags,
     search,
     recent,
+    lifecycle,
+    projects: documents.filter((document) => document.classification.kind === 'project-home').map(projectSummary),
+    library: { total: documents.length, countsByDomain, countsByKind },
+    classificationWarnings,
     issues,
   };
 }

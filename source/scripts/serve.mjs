@@ -41,6 +41,11 @@ function rootForTarget(target) {
 export async function startServer(port = 4173, { target = 'local' } = {}) {
   const root = rootForTarget(target);
   const server = createServer(async (request, response) => {
+    if (request.method === 'GET' && request.url === '/api/health') {
+      response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify({ status: 'ok', service: 'ai-pm-knowledge-portfolio', mode: target }));
+      return;
+    }
     const filePath = resolveRequest(root, request.url);
     if (!filePath) {
       response.writeHead(403).end('Forbidden');

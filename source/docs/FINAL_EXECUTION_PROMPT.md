@@ -23,9 +23,9 @@
 
 ## 一、工作目录与信息源
 
-- 网站项目：`<网站项目目录>`
-- Obsidian 学习库：`<Obsidian 学习库目录>`
-- 已确认设计说明：`<网站项目目录>\docs\superpowers\specs\2026-08-24-ai-knowledge-site-redesign-design.md`
+- 网站项目：`E:\20260713_OPC\AI个人主页`
+- Obsidian 学习库：`E:\20260713_OPC\AI学习`
+- 已确认设计说明：`E:\20260713_OPC\AI个人主页\docs\superpowers\specs\2026-08-24-ai-knowledge-site-redesign-design.md`
 - 已确认知识首页视觉参考：`.superpowers\brainstorm\knowledge-redesign-20260824\content\knowledge-map-v13.html`
 
 开始前先完整检查现有项目结构、构建脚本、内容模型、验证脚本和 Obsidian 目录。保留已有可用能力，避免无关重构。Obsidian 是只读源：不得修改、移动、重命名或格式化其中任何文件。

@@ -1,0 +1,18 @@
+{
+  "type": "product",
+  "title": "AI 产品经理工作台",
+  "summary": "把零散的产品任务沉淀为可追踪、可复用的 AI 产品工作流。",
+  "visibility": "public",
+  "status": "active",
+  "featured": true,
+  "order": 1,
+  "updatedAt": "2026-08-25",
+  "tags": ["AI 产品", "产品工作流", "项目管理"],
+  "targetUsers": "需要独立推进 AI 产品探索与交付的产品经理和项目负责人。",
+  "problem": "需求分析、方案、PRD、竞品结论和版本记录分散，难以沿项目上下文连续推进。",
+  "capabilities": ["需求分析", "AI 方案", "PRD", "竞品分析", "项目版本管理", "备份恢复"],
+  "maturity": "公开演示版可浏览示例项目和已有结果；本地完整版提供已经测试验证的工作流、连接检查与数据备份能力。",
+  "demoUrl": "https://chuqinli-15.github.io/ai-product-manager-workbench/",
+  "repositoryUrl": "https://github.com/chuqinli-15/ai-product-manager-workbench",
+  "body": "这个工作台面向需要把模糊业务问题推进到产品交付物的个人产品经理。核心路径从项目背景开始，围绕需求分析、AI 方案、PRD、竞品分析等任务保留输入、结果和版本。\n\n公开演示版用于浏览示例项目与已有结果，不调用本地 Node API，也不承诺未验证的真实工作流能力。需要运行、连接测试和完整数据管理时，应使用只在使用者本机开放的本地完整版。\n\n项目数据支持整体导出与校验后导入；备份不包含服务端凭据。"
+}

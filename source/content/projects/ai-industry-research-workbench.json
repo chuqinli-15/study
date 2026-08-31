@@ -1,0 +1,18 @@
+{
+  "type": "product",
+  "title": "AI 行业研究工作台",
+  "summary": "用六步研究流程与连续追问，把行业问题整理为可复核的研究判断。",
+  "visibility": "public",
+  "status": "active",
+  "featured": true,
+  "order": 2,
+  "updatedAt": "2026-08-25",
+  "tags": ["行业研究", "证据边界", "连续追问"],
+  "targetUsers": "需要快速建立行业认知、持续追问并保留证据边界的产品经理和研究者。",
+  "problem": "行业信息来源分散，事实、推断和假设容易混在一起，后续追问也难以保持研究上下文。",
+  "capabilities": ["六步行业研究", "连续追问", "事实与推断分层", "假设与待验证项标记"],
+  "maturity": "公开演示提供已实现的研究交互；API Key 由使用者自行提供，并仅保存在使用者浏览器本地。",
+  "demoUrl": "https://chuqinli-15.github.io/ai-industry-research-workbench/",
+  "repositoryUrl": "https://github.com/chuqinli-15/ai-industry-research-workbench",
+  "body": "这个工作台面向需要快速进入陌生行业、形成初步判断并继续追问的产品经理和研究者。它用六步流程组织研究过程，并在连续追问中保留上下文。\n\n输出明确区分事实、推断、假设和待验证内容，帮助使用者知道哪些结论已有依据、哪些仍需补证。\n\n公开演示所需的 API Key 由使用者自行提供，仅保存在使用者自己的浏览器本地；仓库和页面不保存或输出使用者凭据。"
+}
